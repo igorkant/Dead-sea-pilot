@@ -22,7 +22,7 @@
   .panel{touch-action:none;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--stroke);border-radius:14px;box-shadow:0 20px 55px -22px #000c}
   .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
 
-  #brand{position:absolute;top:16px;left:16px;padding:13px 16px;max-width:min(48vw,372px);z-index:5}
+  #brand{position:absolute;top:16px;left:16px;width:max-content;padding:13px 16px;max-width:min(48vw,372px);z-index:5}
   #brand h1{margin:.18em 0 .12em;font-size:18px;font-weight:650;letter-spacing:-.01em;line-height:1.1}
   #brandLogo{display:block;width:188px;max-width:54vw;height:auto;background:#eef1ef;border-radius:9px;padding:8px 12px;margin:2px 0 10px;box-shadow:0 1px 7px rgba(0,0,0,.32)}
   #brand .sub{font-size:11.5px;color:var(--muted);line-height:1.45}
@@ -49,6 +49,7 @@
   .sep{width:1px;height:26px;background:var(--stroke);margin:0 4px}
   .ibtn{appearance:none;border:1px solid var(--stroke);background:#0e1721;color:var(--muted);height:38px;min-width:38px;padding:0 9px;border-radius:9px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.16s}
   .ibtn:hover{color:var(--ink);border-color:#33485a}
+  .ic{width:1em;height:1em;fill:currentColor;vertical-align:-.12em}
   #mbDrag{cursor:move;touch-action:none;font-size:16px;letter-spacing:-2px}
   .ibtn[data-on="1"]{color:var(--accent);border-color:var(--accent)}
 
@@ -124,6 +125,8 @@
 </style>
 
 <div id="app"></div>
+<!-- drawn icons: phones replace the pause / play characters with colour emoji -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="icPause" viewBox="0 0 12 12"><path d="M2.4 1.5h2.5v9H2.4zM7.1 1.5h2.5v9H7.1z"/></symbol><symbol id="icPlay" viewBox="0 0 12 12"><path d="M2.8 1.2v9.6L10.8 6z"/></symbol></svg>
 <div id="load">
   <div id="emblem">
     <svg class="uem" viewBox="0 0 132 84" role="img" aria-label="Dead Sea">
@@ -189,7 +192,7 @@
 
 <div id="modebar" class="panel">
   <button class="ibtn" id="mbDrag" title="Drag panel to a corner">⠿</button>
-  <button class="ibtn" id="btnPlay" data-on="1" title="Run / pause the carousel">⏸</button>
+  <button class="ibtn" id="btnPlay" data-on="1" title="Run / pause the carousel"><svg class="ic" aria-hidden="true"><use href="#icPause"/></svg></button>
   <button class="ibtn spd" data-s="0.5" title="1 process hour = 40 s">×0.5</button>
   <button class="ibtn spd" data-s="1" title="1 process hour = 20 s">×1</button>
   <button class="ibtn spd" data-s="2" title="1 process hour = 10 s">×2</button>
@@ -243,7 +246,7 @@
     <div id="helpBody">
       <p><b>What you see.</b> A lithium extraction pilot on one skid: Dead Sea water from the pond → pump P-101 → filters 50 → 10 → 1 µm → UF → NMR-in analyser → valve battery → 8 columns C1–C8. Water, acid and NaCl come from pumps P-201, P-301 and P-401. The columns run as a carousel: each takes its turn through sorption → water wash → desorption → NaCl wash (pH 10, until the outlet is back to pH ≈ 7).</p>
       <p><b>Pipe colour = medium:</b> <span class="cs" style="background:var(--brine)"></span>blue — brine, <span class="cs" style="background:var(--wash)"></span>light blue — water wash, <span class="cs" style="background:var(--acid)"></span>orange — acid, <span class="cs" style="background:var(--nacl)"></span>green — NaCl wash, <span class="cs" style="background:var(--eluate)"></span>yellow — eluate (product), <span class="cs" style="background:var(--sulfate)"></span>grey — sulfate. <span class="cs" style="background:#7d8790"></span>A grey bar on the Carousel chart means Hold (sorption stopped on breakthrough, valves shut).</p>
-      <p><b>Bottom bar:</b> ⠿ — drag the bar · ▶/⏸ — run/pause the carousel · ×0.5/×1/×2 — speed (at ×1, one process hour = 20 s) · Transparent — see-through walls, flow visible inside pipes and columns · 🏷 — show/hide the labels above the equipment, with the live NMR, EC and pH readouts · ◴ — auto-rotate · ⌂ — reset camera · Hide/Show — hide/bring back all panels (a click on equipment still opens its details card) · Help (or ?) — this guide · Tour (or T) — a step-by-step guided tour that points at each control.</p>
+      <p><b>Bottom bar:</b> ⠿ — drag the bar · <svg class="ic" aria-hidden="true"><use href="#icPlay"/></svg>/<svg class="ic" aria-hidden="true"><use href="#icPause"/></svg> — run/pause the carousel · ×0.5/×1/×2 — speed (at ×1, one process hour = 20 s) · Transparent — see-through walls, flow visible inside pipes and columns · 🏷 — show/hide the labels above the equipment, with the live NMR, EC and pH readouts · ◴ — auto-rotate · ⌂ — reset camera · Hide/Show — hide/bring back all panels (a click on equipment still opens its details card) · Help (or ?) — this guide · Tour (or T) — a step-by-step guided tour that points at each control.</p>
       <p><b>Viewing one step:</b> there are no separate mode buttons — all steps run at once in different columns. Click a row in the Flow streams legend (top right; any row except Hold) or a bar in the Carousel chart (bottom right): that step's pipes light up and the rest dims. Acid, eluate and sulfate light up together — they are one step, desorption. Click again to clear.</p>
       <p><b>Mouse:</b> drag — orbit · wheel — zoom · right-drag or Shift-drag — pan · hover — unit name · click — details card. <b>Touch:</b> one finger — orbit · two fingers — pinch to zoom, move to pan · tap — details card.</p>
       <p><b>Panels</b> can be dragged. HMI (left, below the title) — live readings: columns on sorption, pumps, NMR-in and NMR-out, stop set-point, EC-101 and pH-101, open valves. Process snapshot (bottom left) — headline figures. Small screens have less room: a short window hides the snapshot, a phone also hides Flow streams — use the Carousel chart there.</p>
@@ -953,7 +956,7 @@ function refreshUI(){const S=snap,n=S.sorbing.length,holds=[],wash=[],des=[],nw=
   let dc=-1;des.forEach(c=>{if(dc<0||S.st[c].tIn>S.st[dc].tIn)dc=c;});const fr=dc>=0?S.st[dc].frac:-1;
   el('fractab').classList.toggle('show',dc>=0);el('frnow').textContent=dc>=0?('· C'+(dc+1)+' now '+FR[fr].id):'';
   document.querySelectorAll('#frbody tr').forEach((tr,i)=>tr.classList.toggle('cur',i===fr));
-  el('btnPlay').textContent=state.play?'⏸':'▶';el('btnPlay').dataset.on=state.play?'1':'0';
+  el('btnPlay').querySelector('use').setAttribute('href',state.play?'#icPause':'#icPlay');el('btnPlay').dataset.on=state.play?'1':'0';
   document.querySelectorAll('.spd').forEach(b=>b.dataset.on=(+b.dataset.s===state.speed)?'1':'0');
   el('btnRot').dataset.on=state.autoRot?'1':'0';el('btnXray').dataset.on=state.xray?'1':'0';el('btnLabels').dataset.on=state.labels?'1':'0';
   document.querySelectorAll('.lrow[data-step]').forEach(r=>{r.classList.toggle('hl',state.hl===r.dataset.step);r.classList.toggle('dim',!!state.hl&&state.hl!==r.dataset.step);});
@@ -1035,9 +1038,16 @@ el('btnPanels').onclick=()=>{const h=document.body.classList.toggle('panels-hidd
   addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;
     if(e.key==='Escape'){if(isOpen())open(false);}
     else if((e.key==='?'||e.key==='h'||e.key==='H')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)open(!isOpen());});})();
+/* A panel is dragged by its body or by a handle. It leaves its CSS place only once the pointer really moves (a tap changes nothing), keeps its
+   CSS max-width (the bar must go on wrapping) and is put back inside the window whenever the window or the panel itself changes size */
 function makeDraggable(p,handle){let d=null;const s=handle||p;
-  s.addEventListener('pointerdown',e=>{if(!handle&&e.target.closest('button,input,a,select,textarea,.ibtn,.nodrag'))return;const r=p.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top};p.style.left=r.left+'px';p.style.top=r.top+'px';p.style.right='auto';p.style.bottom='auto';p.style.transform='none';p.style.maxWidth='none';try{s.setPointerCapture(e.pointerId);}catch(_){}e.stopPropagation();});
-  s.addEventListener('pointermove',e=>{if(!d)return;e.stopPropagation();const r=p.getBoundingClientRect();p.style.left=Math.max(4,Math.min(innerWidth-r.width-4,e.clientX-d.dx))+'px';p.style.top=Math.max(4,Math.min(innerHeight-r.height-4,e.clientY-d.dy))+'px';});
+  const put=(x,y)=>{p.style.left=Math.max(4,Math.min(innerWidth-p.offsetWidth-4,x))+'px';p.style.top=Math.max(4,Math.min(innerHeight-p.offsetHeight-4,y))+'px';};
+  const keep=()=>{if(!p.style.left||!p.offsetWidth)return;const r=p.getBoundingClientRect();put(r.left,r.top);};
+  addEventListener('resize',keep);new ResizeObserver(keep).observe(p);
+  s.addEventListener('pointerdown',e=>{if(!handle&&e.target.closest('button,input,a,select,textarea,.ibtn,.nodrag'))return;const r=p.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY,on:false};try{s.setPointerCapture(e.pointerId);}catch(_){}e.stopPropagation();});
+  s.addEventListener('pointermove',e=>{if(!d)return;e.stopPropagation();
+    if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return;d.on=true;p.style.right=p.style.bottom='auto';p.style.transform='none';}
+    put(e.clientX-d.dx,e.clientY-d.dy);});
   const end=()=>{d=null;};s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);}
 makeDraggable(el('modebar'),el('mbDrag'));
 ['brand','hmi','stats','legend','info','carousel'].forEach(id=>{const p=el(id);if(p)makeDraggable(p);});
@@ -1101,6 +1111,7 @@ const PILOT_TOUR=(function(){
   const OVER={t:[-2.5,1.4,0],r:38,th:0.3,ph:0.86};                   // the whole skid side-on: pond on the left, tanks on the right
   const BATTERY=[0,2.6,0];
   const SMALL=()=>matchMedia('(max-width:820px),(max-height:480px)').matches;   // phones: the CSS hides Flow streams and the snapshot there
+  const icon=n=>'<svg class="ic" aria-hidden="true"><use href="#ic'+n+'"/></svg>';   // the same drawing as on the button
   const val=x=>typeof x==='function'?x():x;                          // a step text may be a function of the window
   // live line under the body: which columns are in the highlighted step right now
   const liveStep=(step,name)=>()=>{const on=[],hold=[];snap.st.forEach((s,c)=>{if(s.step===step)on.push(c);else if(step==='sorption'&&s.step==='hold')hold.push(c);});
@@ -1164,9 +1175,9 @@ const PILOT_TOUR=(function(){
        'EC-101 · pH-101 and the open valves; below them the last stop on breakthrough.<br><b>Process snapshot</b>: the headline figures — '+CAP_TXT+' Li capacity, >85 % recovery, eluate ~6000 ppm, '+
        '~'+KG_CYCLE+' kg Li₂CO₃ per cycle, '+ARM.cyclesDay+' cycles and ~'+ARM.liDay+' kg Li₂CO₃ a day. (On short or narrow screens the snapshot steps aside for the HMI.)'},
     {title:'Run, pause and speed',cam:'home',ui:[['#btnPlay','.spd','#clock']],
-     body:'The <b>process clock</b> (t … h) drives everything on the page. <b>⏸ / ▶</b> pauses and runs it. <b>×0.5 · ×1 · ×2</b> set the speed — at ×1 one process hour takes 20 s, '+
+     body:'The <b>process clock</b> (t … h) drives everything on the page. <b>'+icon('Pause')+' / '+icon('Play')+'</b> pauses and runs it. <b>×0.5 · ×1 · ×2</b> set the speed — at ×1 one process hour takes 20 s, '+
        'so a full '+ARM.P.toFixed(2)+' h cycle takes '+Math.round(ARM.P/H_PER_S)+' s. Pause to read the valves and pipes at leisure.',
-     try:{sel:'#btnPlay, .spd',txt:'Try it: click ⏸ to pause the clock (▶ runs it again), or pick a speed.',ok:'Done — the clock follows your choice.'}},
+     try:{sel:'#btnPlay, .spd',txt:'Try it: click '+icon('Pause')+' to pause the clock ('+icon('Play')+' runs it again), or pick a speed.',ok:'Done — the clock follows your choice.'}},
     {title:'Show one step at a time',hl:null,ui:[['#legend .lrow[data-step]'],'#gantt'],
      body:()=>'There is no mode switch: all steps run at once, in different columns. To follow one, '+
        (SMALL()?'<b>tap its bar in the Carousel chart</b>':'<b>click its row in Flow streams</b> (top right) or <b>a bar in the Carousel chart</b>')+' — '+
@@ -1219,7 +1230,7 @@ const PILOT_TOUR=(function(){
     if(s.cam)flyTo(s.cam);else if(wasClose)flyTo('home');          // never leave a stay-put step stuck in a close-up
     if(s.quiet)quiet(true);
     el('tourStep').textContent='Tour · '+(i+1)+' / '+N;el('tourTitle').textContent=s.title;el('tourBody').innerHTML=val(s.body);el('tourBody').scrollTop=0;
-    const tr=el('tourTry');tr.classList.toggle('show',!!s.try);tr.classList.remove('done');tr.textContent=s.try?val(s.try.txt):'';
+    const tr=el('tourTry');tr.classList.toggle('show',!!s.try);tr.classList.remove('done');tr.innerHTML=s.try?val(s.try.txt):'';
     el('tourLive').textContent=s.live?s.live():(s.quiet&&state.labels?'Scene labels are off for this close-up; they come back '+(S[i+1]&&S[i+1].quiet?'after the next step.':'on the next step.'):'');
     el('tourBack').disabled=i===0;el('tourNext').textContent=i===N-1?'Finish':'Next ▸';
     Array.from(el('tourDots').children).forEach((dt,k)=>{dt.className=k===i?'on':(seen.has(k)?'seen':'');});
