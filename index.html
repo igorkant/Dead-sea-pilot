@@ -91,7 +91,12 @@
   #tip .t2{font-family:var(--mono);font-size:9.5px;color:var(--muted);font-weight:400}
 
   #hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:4;font-size:11px;color:var(--faint);font-family:var(--mono);letter-spacing:.04em;pointer-events:none;text-align:center}
-  @media (max-width:820px){ #hint,#legend{display:none} #brand{max-width:62vw} #stats{display:none} }
+  /* small screens (same query as SMALL in the tour): no room for the legend and the snapshot */
+  @media (max-width:820px),(max-height:480px){ #hint,#legend{display:none} #brand{max-width:62vw} #stats{display:none}
+    .tour-off{display:none} }                                  /* panels the current tour step does not talk about */
+  /* phones: a compact bar and title leave room for the HMI above the chart (Help has the description) */
+  @media (max-width:480px),(max-height:480px){ #brand .sub{display:none} #hmi{width:min(72vw,280px)} #hSorb{white-space:normal}
+    #modebar{gap:4px;padding:6px 5px} #modebar .ibtn{min-width:33px;padding:0 6px;font-size:12px} #modebar .sep{display:none} #clock{min-width:74px;padding:0;font-size:11.5px} }
 
   body.panels-hidden #brand,body.panels-hidden #hmi,body.panels-hidden #stats,body.panels-hidden #legend,body.panels-hidden #carousel,body.panels-hidden #hint{display:none!important;}   /* the details card still opens on a click */
   #load{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg0);transition:opacity .5s}
@@ -115,7 +120,7 @@
   #helpBody p{margin:10px 0 0;color:#c9d6de}
   #helpBody b{color:var(--accent);font-weight:600}
   #helpBody .cs{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
-  @media (max-width:1460px),(max-height:760px){#carousel{bottom:80px}}   /* keep the chart clear of the centred modebar; a dragged panel keeps its inline position */
+  @media (max-width:1460px),(max-height:760px){#carousel{bottom:var(--bar,80px)}}   /* keep the chart clear of the centred modebar, however many rows it wraps into (--bar: fitPanels); a dragged panel keeps its inline position */
 </style>
 
 <div id="app"></div>
@@ -1019,7 +1024,7 @@ document.querySelectorAll('.spd').forEach(b=>b.onclick=()=>{state.speed=+b.datas
 el('btnReset').onclick=resetView;el('btnRot').onclick=()=>{state.autoRot=!state.autoRot;refreshUI();};
 el('btnXray').onclick=()=>setXray(!state.xray);
 el('btnLabels').onclick=()=>{state.labels=!state.labels;labelGroup.visible=state.labels;refreshUI();};
-el('btnPanels').onclick=()=>{const h=document.body.classList.toggle('panels-hidden');el('btnPanels').dataset.on=h?'1':'0';el('btnPanels').textContent=h?'Show':'Hide';el('btnPanels').title=h?'Show panels':'Hide panels';if(h)el('info').classList.remove('show');};
+el('btnPanels').onclick=()=>{const h=document.body.classList.toggle('panels-hidden');el('btnPanels').dataset.on=h?'1':'0';el('btnPanels').textContent=h?'Show':'Hide';el('btnPanels').title=h?'Show panels':'Hide panels';if(h)el('info').classList.remove('show');else fitPanels();};
 /* Help overlay: closes on ×, Esc, a click outside the box, or Help again; ? / H toggle it */
 (function(){const h=el('help'),b=el('btnHelp');if(!h||!b)return;
   const isOpen=()=>h.classList.contains('show');
@@ -1036,13 +1041,15 @@ function makeDraggable(p,handle){let d=null;const s=handle||p;
   const end=()=>{d=null;};s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);}
 makeDraggable(el('modebar'),el('mbDrag'));
 ['brand','hmi','stats','legend','info','carousel'].forEach(id=>{const p=el(id);if(p)makeDraggable(p);});
-(function(){const b=el('brand'),h=el('hmi');if(!b||!h)return;
-  const fit=()=>{if(h.style.left)return;                 // the viewer has dragged it — leave it alone
-    h.style.top=Math.round(b.getBoundingClientRect().bottom+12)+'px';
-    // short windows: the live HMI wins over the static snapshot — hide the snapshot when they would overlap
-    const st=el('stats');if(st&&!st.style.left){st.style.visibility='';const hb=h.getBoundingClientRect().bottom,sr=st.getBoundingClientRect();
-      if(sr.height&&hb+8>sr.top)st.style.visibility='hidden';}};
-  fit();addEventListener('resize',fit);setTimeout(fit,400);})();
+function fitPanels(){const b=el('brand'),h=el('hmi'),st=el('stats');
+  document.documentElement.style.setProperty('--bar',el('modebar').offsetHeight+26+'px');   // 18 px below the bar + 8 above it: 80 px for one row
+  if(h.style.left||document.body.classList.contains('panels-hidden'))return;                // dragged by the viewer, or nothing to measure
+  h.style.top=Math.round(Math.max(4,b.getBoundingClientRect().bottom)+12)+'px';
+  // short windows: the live HMI wins over the static snapshot — hide the snapshot when they would overlap
+  if(!st.style.left){st.style.visibility='';const hb=h.getBoundingClientRect().bottom,sr=st.getBoundingClientRect();
+    if(sr.height&&hb+8>sr.top)st.style.visibility='hidden';}}
+fitPanels();addEventListener('resize',fitPanels);setTimeout(fitPanels,400);
+new ResizeObserver(fitPanels).observe(el('modebar'));       // the bar wraps anew when Tour is added or a button changes its text
 
 /* ---------- TOUR — guided tour (English). A step panel at the top that rings the controls it talks about, flies the camera and pins
    DOM markers on the equipment; every number comes from ARM / SCHED / LAYOUT. No backdrop: the page stays fully usable while it is open.
@@ -1093,7 +1100,7 @@ const PILOT_TOUR=(function(){
   const HOMEV={t:HOME.target.toArray(),r:HOME.r,th:HOME.t,ph:HOME.p};
   const OVER={t:[-2.5,1.4,0],r:38,th:0.3,ph:0.86};                   // the whole skid side-on: pond on the left, tanks on the right
   const BATTERY=[0,2.6,0];
-  const NARROW=()=>matchMedia('(max-width:820px)').matches;           // phones: the CSS hides Flow streams and the snapshot there
+  const SMALL=()=>matchMedia('(max-width:820px),(max-height:480px)').matches;   // phones: the CSS hides Flow streams and the snapshot there
   const val=x=>typeof x==='function'?x():x;                          // a step text may be a function of the window
   // live line under the body: which columns are in the highlighted step right now
   const liveStep=(step,name)=>()=>{const on=[],hold=[];snap.st.forEach((s,c)=>{if(s.step===step)on.push(c);else if(step==='sorption'&&s.step==='hold')hold.push(c);});
@@ -1131,7 +1138,7 @@ const PILOT_TOUR=(function(){
     {title:'Step 3 — desorption',cam:OVER,hl:'desorb',ui:['.lrow[data-step="desorb"]','#fractab'],
      body:()=>sw(C.acid)+'<b>Orange = 0.8 M H₂SO₄.</b> P-301 sends the acid down the service line into the top, the same way as the brine'+(DES_MAX>1?', up to '+DES_MAX+' columns at once':'')+'. '+
        'It strips the lithium in '+fmtH(d.desorb)+', taken as <b>5 timed fractions</b>: '+sw(C.eluate)+'Fr-2 and Fr-3 are lithium-rich and go to the <b>eluate</b> tank (~6000 ppm Li, ≈'+ARM.enrich+'× the feed); '+
-       sw(C.sulfate)+'Fr-1, Fr-4 and Fr-5 go to <b>sulfate</b>.'+(NARROW()?'':' While a column desorbs, the legend shows the fraction table with the current one marked.'),
+       sw(C.sulfate)+'Fr-1, Fr-4 and Fr-5 go to <b>sulfate</b>.'+(SMALL()?'':' While a column desorbs, the legend shows the fraction table with the current one marked.'),
      marks:[[acidT,'H₂SO₄ 0.8 M'],[p301,'P-301'],[eluateT,'Eluate (product)'],[sulfateT,'Sulfate (tails)']],live:liveStep('desorb','desorption')},
     NACL?{title:'Step 4 — NaCl wash, pH 10',cam:OVER,hl:'wash2',ui:['.lrow[data-step="wash2"]'],
      body:sw(C.nacl)+'<b>Green = NaCl at pH 10.</b> After the acid, P-401 sends NaCl solution from tank <b>T-401</b> along its own header and the service line into the top; the effluent goes to the <b>sulfate</b> tank. '+
@@ -1162,11 +1169,11 @@ const PILOT_TOUR=(function(){
      try:{sel:'#btnPlay, .spd',txt:'Try it: click ⏸ to pause the clock (▶ runs it again), or pick a speed.',ok:'Done — the clock follows your choice.'}},
     {title:'Show one step at a time',hl:null,ui:[['#legend .lrow[data-step]'],'#gantt'],
      body:()=>'There is no mode switch: all steps run at once, in different columns. To follow one, '+
-       (NARROW()?'<b>tap its bar in the Carousel chart</b>':'<b>click its row in Flow streams</b> (top right) or <b>a bar in the Carousel chart</b>')+' — '+
+       (SMALL()?'<b>tap its bar in the Carousel chart</b>':'<b>click its row in Flow streams</b> (top right) or <b>a bar in the Carousel chart</b>')+' — '+
        'that step\'s pipes, valves and bars light up and the rest dims. '+
-       (NARROW()?'Tap the same bar again to show everything.':'Acid, eluate and sulfate light up together: they are one step, desorption. Click the same row or bar again to show everything.'),
-     try:{sel:'.lrow[data-step], #gantt',txt:()=>NARROW()?'Try it: tap a bar in the Carousel chart, then tap it again to clear.':'Try it: click a row in Flow streams, then click it again to clear.',
-       ok:()=>NARROW()?'Done — tap the same bar again to show all steps.':'Done — click the same row again to show all steps.'}},
+       (SMALL()?'Tap the same bar again to show everything.':'Acid, eluate and sulfate light up together: they are one step, desorption. Click the same row or bar again to show everything.'),
+     try:{sel:'.lrow[data-step], #gantt',txt:()=>SMALL()?'Try it: tap a bar in the Carousel chart, then tap it again to clear.':'Try it: click a row in Flow streams, then click it again to clear.',
+       ok:()=>SMALL()?'Done — tap the same bar again to show all steps.':'Done — click the same row again to show all steps.'}},
     {title:'Labels, see-through, panels',ui:['#btnLabels','#btnXray','#btnPanels','#mbDrag'],
      body:'<b>🏷</b> hides or shows the labels above the equipment, the column tags and the live NMR, EC and pH readouts (the HMI keeps them). <b>Transparent</b> makes pipe walls, column shells and tank walls see-through, so the flow shows inside. '+
        '<b>Hide</b> clears all panels for an open view — a click on equipment still opens its card; the same button (now <b>Show</b>) brings them back. Drag the bottom bar by <b>⠿</b>.',
@@ -1204,6 +1211,8 @@ const PILOT_TOUR=(function(){
     (s.ui||[]).forEach(u=>{const sels=Array.isArray(u)?u:[u];const els=[];sels.forEach(q=>document.querySelectorAll(q).forEach(e=>els.push(e)));
       const groups=Array.isArray(u)?[els]:els.map(e=>[e]);
       groups.forEach(g=>{if(!g.length)return;const div=document.createElement('div');div.className='tourRing';document.body.appendChild(div);rings.push({div,els:g});});});
+    // small screens: next to the tour there is room only for the panel the step talks about
+    ['brand','hmi','carousel'].forEach(id=>el(id).classList.toggle('tour-off',!(s.ui||[]).flat().some(q=>{const e=document.querySelector(q);return e&&el(id).contains(e);})));
     (s.marks||[]).forEach(m=>{if(!m[0])return;const div=document.createElement('div');div.className='tourMk'+(m[2]==='l'?' l':'');div.innerHTML='<div class="d"></div><div class="t"></div>';
       div.lastChild.textContent=m[1];document.body.appendChild(div);marks.push({div,p:anchor(m[0])});});
     if(s.hl!==undefined){setHighlight(s.hl);tourHl=state.hl;}
@@ -1221,7 +1230,7 @@ const PILOT_TOUR=(function(){
       if(document.body.classList.contains('panels-hidden'))el('btnPanels').click();    // the tour points at the panels
       const hn=el('hint');if(hn)hn.style.opacity='0';}
     isOpen=true;P.classList.add('show');btn.dataset.on='1';go(i===undefined?cur:i);}
-  function close(){if(!isOpen)return;isOpen=false;P.classList.remove('show');btn.dataset.on='0';clearStep();
+  function close(){if(!isOpen)return;isOpen=false;P.classList.remove('show');btn.dataset.on='0';clearStep();['brand','hmi','carousel'].forEach(id=>el(id).classList.remove('tour-off'));fitPanels();
     if(tourHl!==undefined&&state.hl===tourHl)setHighlight(saved.hl);          // undo only the tour's own highlight
     flyTo(saved);if(cur===N-1)cur=0;}
   function next(){if(!isOpen)return;if(cur===N-1)close();else go(cur+1);}
@@ -1242,14 +1251,16 @@ const PILOT_TOUR=(function(){
     if(helpOn()||!isOpen)return;
     if(e.key==='ArrowRight'){next();e.preventDefault();}else if(e.key==='ArrowLeft'){back();e.preventDefault();}else if(e.key==='Escape')close();},true);
   function shown(e){const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'?r:null;}
-  function place(){const ph=P.offsetHeight||240,W=Math.min(380,innerWidth-24);let L=12,R=innerWidth-12;
-    ['brand','legend'].forEach(id=>{const e=el(id),r=e&&shown(e);if(!r||r.top>ph+24)return;
+  function place(){const ph=P.offsetHeight||240,W=Math.min(380,innerWidth-24),hmi=SMALL()&&!el('hmi').style.left&&shown(el('hmi'));let L=12,R=innerWidth-12;
+    (SMALL()?['hmi','carousel']:['brand','legend']).forEach(id=>{const e=el(id),r=e&&shown(e);if(!r||r.top>ph+24)return;
       if(r.right<innerWidth/2+60)L=Math.max(L,r.right+12);else R=Math.min(R,r.left-12);});
-    let w=W,x=(innerWidth-W)/2;if(R-L>=300){w=Math.min(380,R-L);x=L+(R-L-w)/2;}
+    let w=W,x=(innerWidth-W)/2;if(R-L>=(SMALL()?270:300)){w=Math.min(380,R-L);x=L+(R-L-w)/2;}
     P.style.width=w+'px';P.style.left=Math.round(x)+'px';
     // keep clear of the Carousel chart and the bottom bar below it: the body scrolls instead (never shorter than 110 px)
     let floor=innerHeight-12;['carousel','modebar'].forEach(id=>{const e=el(id),r=e&&shown(e);if(r&&r.left<x+w&&r.right>x&&r.top>60)floor=Math.min(floor,r.top-10);});
-    const B=el('tourBody'),rest=P.offsetHeight-B.offsetHeight;B.style.maxHeight=Math.max(110,floor-P.offsetTop-rest)+'px';}
+    const below=hmi&&hmi.right>x&&hmi.left<x+w;if(below)floor-=hmi.height+10;            // small screens: the HMI stands under the tour, or beside it
+    const B=el('tourBody'),rest=P.offsetHeight-B.offsetHeight;B.style.maxHeight=Math.max(110,floor-P.offsetTop-rest)+'px';
+    if(hmi)el('hmi').style.top=(below?P.offsetTop+P.offsetHeight+10:16)+'px';}
   function tick(){
     if(fly){ctrl.target.lerp(fly,0.1);if(ctrl.target.distanceTo(fly)<0.01){ctrl.target.copy(fly);fly=null;}}
     if(!isOpen)return;
