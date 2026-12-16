@@ -28,6 +28,7 @@
   #brand .sub{font-size:11.5px;color:var(--muted);line-height:1.45}
 
   #hmi{position:absolute;left:16px;top:120px;width:min(48vw,308px);padding:10px 14px;z-index:5}
+  #hmi h3{margin:0 0 5px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600}
   #hmi .row{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:2px 0;border-bottom:1px dashed var(--stroke-soft)}
   #hmi .row:last-child{border-bottom:none}
   #hmi .k{color:var(--muted);white-space:nowrap} #hmi .v{font-family:var(--mono);text-align:right}
@@ -92,7 +93,7 @@
   #hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:4;font-size:11px;color:var(--faint);font-family:var(--mono);letter-spacing:.04em;pointer-events:none;text-align:center}
   @media (max-width:820px){ #hint,#legend{display:none} #brand{max-width:62vw} #stats{display:none} }
 
-  body.panels-hidden #brand,body.panels-hidden #hmi,body.panels-hidden #stats,body.panels-hidden #legend,body.panels-hidden #carousel,body.panels-hidden #info,body.panels-hidden #hint{display:none!important;}
+  body.panels-hidden #brand,body.panels-hidden #hmi,body.panels-hidden #stats,body.panels-hidden #legend,body.panels-hidden #carousel,body.panels-hidden #hint{display:none!important;}   /* the details card still opens on a click */
   #load{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg0);transition:opacity .5s}
   #load.hide{opacity:0;pointer-events:none}
   .ring{width:46px;height:46px;border-radius:50%;border:2.5px solid #1c2a34;border-top-color:var(--accent);animation:spin 1s linear infinite}
@@ -154,6 +155,7 @@
 </div>
 
 <div id="hmi" class="panel">
+  <h3>HMI · live readings</h3>
   <div class="row"><span class="k">Columns</span><span class="v" id="hSorb">—</span></div>
   <div class="row"><span class="k">P-101 · brine</span><span class="v" id="hP101">—</span></div>
   <div class="row"><span class="k">P-201 · water</span><span class="v" id="hP201">—</span></div>
@@ -189,11 +191,11 @@
   <span id="clock" title="Process clock">t 0.00 h</span>
   <span class="sep"></span>
   <button class="ibtn" id="btnXray" data-on="0" title="See-through: pipe walls, column shells and tank walls">Transparent</button>
-  <button class="ibtn" id="btnLabels" data-on="1" title="Toggle labels">🏷</button>
+  <button class="ibtn" id="btnLabels" data-on="1" title="Show / hide labels and live readouts">🏷</button>
   <button class="ibtn" id="btnRot" title="Auto-rotate">◴</button>
   <button class="ibtn" id="btnReset" title="Reset view">⌂</button>
   <button class="ibtn" id="btnPanels" title="Hide panels">Hide</button>
-  <button class="ibtn" id="btnHelp" data-on="0" title="Help: how to read this page (?)">Help</button>
+  <button class="ibtn" id="btnHelp" data-on="0" title="Help: how to read this page (? or H)">Help</button>
 </div>
 
 <div id="legend" class="panel">
@@ -235,11 +237,11 @@
     </div>
     <div id="helpBody">
       <p><b>What you see.</b> A lithium extraction pilot on one skid: Dead Sea water from the pond → pump P-101 → filters 50 → 10 → 1 µm → UF → NMR-in analyser → valve battery → 8 columns C1–C8. Water, acid and NaCl come from pumps P-201, P-301 and P-401. The columns run as a carousel: each takes its turn through sorption → water wash → desorption → NaCl wash (pH 10, until the outlet is back to pH ≈ 7).</p>
-      <p><b>Pipe colour = medium:</b> <span class="cs" style="background:var(--brine)"></span>blue — brine, <span class="cs" style="background:var(--wash)"></span>light blue — water wash, <span class="cs" style="background:var(--acid)"></span>orange — acid, <span class="cs" style="background:var(--nacl)"></span>green — NaCl wash, <span class="cs" style="background:var(--eluate)"></span>yellow — eluate (product), <span class="cs" style="background:var(--sulfate)"></span>grey — sulfate. <span class="cs" style="background:#7d8790"></span>A grey column on the chart means Hold (stopped on breakthrough).</p>
-      <p><b>Bottom bar:</b> ▶/⏸ — run/pause the carousel · ×0.5/×1/×2 — speed (at ×1, one process hour = 20 s) · Transparent — see-through walls, flow visible inside pipes and columns · 🏷 — show/hide labels above the equipment · ◴ — auto-rotate · ⌂ — reset camera · Hide/Show — hide/bring back all panels · Help — this guide · Tour (or T) — a step-by-step guided tour that points at each control.</p>
-      <p><b>Viewing one step:</b> there are no separate mode buttons — all steps run at once in different columns. Click a row in the Flow streams legend (right) or a bar in the Carousel chart (bottom right): that step's pipes light up and the rest dims. Click again to clear.</p>
-      <p><b>Mouse:</b> drag — orbit · wheel — zoom · right-drag — pan · hover — unit name · click — details card.</p>
-      <p><b>Panels</b> can be dragged. HMI (top left) — live readings: pumps, NMR in and out, breakthrough set-point, valves. Process snapshot — headline figures.</p>
+      <p><b>Pipe colour = medium:</b> <span class="cs" style="background:var(--brine)"></span>blue — brine, <span class="cs" style="background:var(--wash)"></span>light blue — water wash, <span class="cs" style="background:var(--acid)"></span>orange — acid, <span class="cs" style="background:var(--nacl)"></span>green — NaCl wash, <span class="cs" style="background:var(--eluate)"></span>yellow — eluate (product), <span class="cs" style="background:var(--sulfate)"></span>grey — sulfate. <span class="cs" style="background:#7d8790"></span>A grey bar on the Carousel chart means Hold (sorption stopped on breakthrough, valves shut).</p>
+      <p><b>Bottom bar:</b> ⠿ — drag the bar · ▶/⏸ — run/pause the carousel · ×0.5/×1/×2 — speed (at ×1, one process hour = 20 s) · Transparent — see-through walls, flow visible inside pipes and columns · 🏷 — show/hide the labels above the equipment, with the live NMR, EC and pH readouts · ◴ — auto-rotate · ⌂ — reset camera · Hide/Show — hide/bring back all panels (a click on equipment still opens its details card) · Help (or ?) — this guide · Tour (or T) — a step-by-step guided tour that points at each control.</p>
+      <p><b>Viewing one step:</b> there are no separate mode buttons — all steps run at once in different columns. Click a row in the Flow streams legend (top right; any row except Hold) or a bar in the Carousel chart (bottom right): that step's pipes light up and the rest dims. Acid, eluate and sulfate light up together — they are one step, desorption. Click again to clear.</p>
+      <p><b>Mouse:</b> drag — orbit · wheel — zoom · right-drag or Shift-drag — pan · hover — unit name · click — details card. <b>Touch:</b> one finger — orbit · two fingers — pinch to zoom, move to pan · tap — details card.</p>
+      <p><b>Panels</b> can be dragged. HMI (left, below the title) — live readings: columns on sorption, pumps, NMR-in and NMR-out, stop set-point, EC-101 and pH-101, open valves. Process snapshot (bottom left) — headline figures. Small screens have less room: a short window hides the snapshot, a phone also hides Flow streams — use the Carousel chart there.</p>
     </div>
   </div>
 </div>
@@ -990,9 +992,10 @@ const HOME={r:46,t:0.9,p:1.0,target:new T.Vector3(-3,1.8,0)};
 function resetView(){ctrl.tR=HOME.r;ctrl.tT=HOME.t;ctrl.tP=HOME.p;ctrl.target.copy(HOME.target);}
 let drag=null;const dom=renderer.domElement;
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}function tdist(e){const a=e.touches[0],b=e.touches[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
-function down(e){const r=e.button===2||e.shiftKey||(e.touches&&e.touches.length===2);drag={x:e.clientX||(e.touches&&e.touches[0].clientX),y:e.clientY||(e.touches&&e.touches[0].clientY),pan:r,moved:0};if(e.touches&&e.touches.length===2){drag.pinch=tdist(e);drag.pan=true;}}
-function move(e){if(!drag)return;const cx=e.clientX||(e.touches&&e.touches[0].clientX),cy=e.clientY||(e.touches&&e.touches[0].clientY);const dx=cx-drag.x,dy=cy-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);
-  if(e.touches&&e.touches.length===2&&drag.pinch){const d=tdist(e);ctrl.tR=clamp(ctrl.tR*drag.pinch/d,9,110);drag.pinch=d;drag.x=cx;drag.y=cy;return;}
+function pt(e){const t=e.touches;if(!t||!t.length)return [e.clientX,e.clientY];return t.length===2?[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2]:[t[0].clientX,t[0].clientY];}   // two fingers: their midpoint
+function down(e){const r=e.button===2||e.shiftKey||(e.touches&&e.touches.length===2),[x,y]=pt(e);drag={x,y,pan:r,moved:0};if(e.touches&&e.touches.length===2){drag.pinch=tdist(e);drag.pan=true;}}
+function move(e){if(!drag)return;const [cx,cy]=pt(e);const dx=cx-drag.x,dy=cy-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);
+  if(e.touches&&e.touches.length===2&&drag.pinch){const d=tdist(e);ctrl.tR=clamp(ctrl.tR*drag.pinch/d,9,110);drag.moved+=Math.abs(d-drag.pinch);drag.pinch=d;}   // pinch zooms, the midpoint pans (below)
   if(drag.pan){const k=ctrl.radius*0.0016;const right=new T.Vector3().setFromMatrixColumn(camera.matrix,0),up=new T.Vector3().setFromMatrixColumn(camera.matrix,1);ctrl.target.addScaledVector(right,-dx*k);ctrl.target.addScaledVector(up,dy*k);ctrl.target.y=clamp(ctrl.target.y,0,10);}
   else{ctrl.tT-=dx*0.006;ctrl.tP=clamp(ctrl.tP-dy*0.006,0.16,1.46);}drag.x=cx;drag.y=cy;}
 function up(e){if(drag&&drag.moved<6)pick(e);drag=null;}
@@ -1016,7 +1019,7 @@ document.querySelectorAll('.spd').forEach(b=>b.onclick=()=>{state.speed=+b.datas
 el('btnReset').onclick=resetView;el('btnRot').onclick=()=>{state.autoRot=!state.autoRot;refreshUI();};
 el('btnXray').onclick=()=>setXray(!state.xray);
 el('btnLabels').onclick=()=>{state.labels=!state.labels;labelGroup.visible=state.labels;refreshUI();};
-el('btnPanels').onclick=()=>{const h=document.body.classList.toggle('panels-hidden');el('btnPanels').dataset.on=h?'1':'0';el('btnPanels').textContent=h?'Show':'Hide';};
+el('btnPanels').onclick=()=>{const h=document.body.classList.toggle('panels-hidden');el('btnPanels').dataset.on=h?'1':'0';el('btnPanels').textContent=h?'Show':'Hide';el('btnPanels').title=h?'Show panels':'Hide panels';if(h)el('info').classList.remove('show');};
 /* Help overlay: closes on ×, Esc, a click outside the box, or Help again; ? / H toggle it */
 (function(){const h=el('help'),b=el('btnHelp');if(!h||!b)return;
   const isOpen=()=>h.classList.contains('show');
@@ -1090,6 +1093,8 @@ const PILOT_TOUR=(function(){
   const HOMEV={t:HOME.target.toArray(),r:HOME.r,th:HOME.t,ph:HOME.p};
   const OVER={t:[-2.5,1.4,0],r:38,th:0.3,ph:0.86};                   // the whole skid side-on: pond on the left, tanks on the right
   const BATTERY=[0,2.6,0];
+  const NARROW=()=>matchMedia('(max-width:820px)').matches;           // phones: the CSS hides Flow streams and the snapshot there
+  const val=x=>typeof x==='function'?x():x;                          // a step text may be a function of the window
   // live line under the body: which columns are in the highlighted step right now
   const liveStep=(step,name)=>()=>{const on=[],hold=[];snap.st.forEach((s,c)=>{if(s.step===step)on.push(c);else if(step==='sorption'&&s.step==='hold')hold.push(c);});
     return 'Now on '+name+': '+cn(on)+(hold.length?' · hold: '+cn(hold):'');};
@@ -1124,9 +1129,9 @@ const PILOT_TOUR=(function(){
        '<b>EC-101</b> on the spent line ends the wash when the conductivity has dropped to its set-point ('+fmtH(d.wash)+' in the schedule).',
      marks:[[freshT,'Fresh water'],[p201,'P-201'],[ecMeter,'EC-101'],[spentT,'Spent brine']],live:liveStep('wash',W1)},
     {title:'Step 3 — desorption',cam:OVER,hl:'desorb',ui:['.lrow[data-step="desorb"]','#fractab'],
-     body:sw(C.acid)+'<b>Orange = 0.8 M H₂SO₄.</b> P-301 sends the acid down the service line into the top, the same way as the brine'+(DES_MAX>1?', up to '+DES_MAX+' columns at once':'')+'. '+
+     body:()=>sw(C.acid)+'<b>Orange = 0.8 M H₂SO₄.</b> P-301 sends the acid down the service line into the top, the same way as the brine'+(DES_MAX>1?', up to '+DES_MAX+' columns at once':'')+'. '+
        'It strips the lithium in '+fmtH(d.desorb)+', taken as <b>5 timed fractions</b>: '+sw(C.eluate)+'Fr-2 and Fr-3 are lithium-rich and go to the <b>eluate</b> tank (~6000 ppm Li, ≈'+ARM.enrich+'× the feed); '+
-       sw(C.sulfate)+'Fr-1, Fr-4 and Fr-5 go to <b>sulfate</b>. While a column desorbs, the legend shows the fraction table with the current one marked.',
+       sw(C.sulfate)+'Fr-1, Fr-4 and Fr-5 go to <b>sulfate</b>.'+(NARROW()?'':' While a column desorbs, the legend shows the fraction table with the current one marked.'),
      marks:[[acidT,'H₂SO₄ 0.8 M'],[p301,'P-301'],[eluateT,'Eluate (product)'],[sulfateT,'Sulfate (tails)']],live:liveStep('desorb','desorption')},
     NACL?{title:'Step 4 — NaCl wash, pH 10',cam:OVER,hl:'wash2',ui:['.lrow[data-step="wash2"]'],
      body:sw(C.nacl)+'<b>Green = NaCl at pH 10.</b> After the acid, P-401 sends NaCl solution from tank <b>T-401</b> along its own header and the service line into the top; the effluent goes to the <b>sulfate</b> tank. '+
@@ -1150,21 +1155,24 @@ const PILOT_TOUR=(function(){
     {title:'Live readings and key figures',cam:'home',hl:null,ui:['#hmi','#stats'],
      body:'<b>HMI</b> (left, live): columns on sorption, pump duties (P-101 brine, P-201 water, P-301 acid'+(NACL?', P-401 NaCl':'')+'), NMR-in · out, the stop set-point ('+SET+' ppm) with the average recovery, '+
        'EC-101 · pH-101 and the open valves; below them the last stop on breakthrough.<br><b>Process snapshot</b>: the headline figures — '+CAP_TXT+' Li capacity, >85 % recovery, eluate ~6000 ppm, '+
-       '~'+KG_CYCLE+' kg Li₂CO₃ per cycle, '+ARM.cyclesDay+' cycles and ~'+ARM.liDay+' kg Li₂CO₃ a day. (On short screens the snapshot steps aside for the HMI.)'},
+       '~'+KG_CYCLE+' kg Li₂CO₃ per cycle, '+ARM.cyclesDay+' cycles and ~'+ARM.liDay+' kg Li₂CO₃ a day. (On short or narrow screens the snapshot steps aside for the HMI.)'},
     {title:'Run, pause and speed',cam:'home',ui:[['#btnPlay','.spd','#clock']],
      body:'The <b>process clock</b> (t … h) drives everything on the page. <b>⏸ / ▶</b> pauses and runs it. <b>×0.5 · ×1 · ×2</b> set the speed — at ×1 one process hour takes 20 s, '+
        'so a full '+ARM.P.toFixed(2)+' h cycle takes '+Math.round(ARM.P/H_PER_S)+' s. Pause to read the valves and pipes at leisure.',
      try:{sel:'#btnPlay, .spd',txt:'Try it: click ⏸ to pause the clock (▶ runs it again), or pick a speed.',ok:'Done — the clock follows your choice.'}},
     {title:'Show one step at a time',hl:null,ui:[['#legend .lrow[data-step]'],'#gantt'],
-     body:'There is no mode switch: all steps run at once, in different columns. To follow one, <b>click its row in Flow streams</b> (top right) or <b>a bar in the Carousel chart</b> — '+
-       'that step\'s pipes, valves and bars light up and the rest dims. Click the same row or bar again to show everything.',
-     try:{sel:'.lrow[data-step], #gantt',txt:'Try it: click a row in Flow streams, then click it again to clear.',ok:'Done — click the same row again to show all steps.'}},
-    {title:'Labels, see-through, panels',ui:['#btnLabels','#btnXray','#btnPanels'],
-     body:'<b>🏷</b> hides or shows the labels above the equipment and the column tags. <b>Transparent</b> makes pipe walls, column shells and tank walls see-through, so the flow shows inside. '+
-       '<b>Hide</b> clears all panels for an open view; the same button (now <b>Show</b>) brings them back. Drag the bottom bar by <b>⠿</b>.',
+     body:()=>'There is no mode switch: all steps run at once, in different columns. To follow one, '+
+       (NARROW()?'<b>tap its bar in the Carousel chart</b>':'<b>click its row in Flow streams</b> (top right) or <b>a bar in the Carousel chart</b>')+' — '+
+       'that step\'s pipes, valves and bars light up and the rest dims. '+
+       (NARROW()?'Tap the same bar again to show everything.':'Acid, eluate and sulfate light up together: they are one step, desorption. Click the same row or bar again to show everything.'),
+     try:{sel:'.lrow[data-step], #gantt',txt:()=>NARROW()?'Try it: tap a bar in the Carousel chart, then tap it again to clear.':'Try it: click a row in Flow streams, then click it again to clear.',
+       ok:()=>NARROW()?'Done — tap the same bar again to show all steps.':'Done — click the same row again to show all steps.'}},
+    {title:'Labels, see-through, panels',ui:['#btnLabels','#btnXray','#btnPanels','#mbDrag'],
+     body:'<b>🏷</b> hides or shows the labels above the equipment, the column tags and the live NMR, EC and pH readouts (the HMI keeps them). <b>Transparent</b> makes pipe walls, column shells and tank walls see-through, so the flow shows inside. '+
+       '<b>Hide</b> clears all panels for an open view — a click on equipment still opens its card; the same button (now <b>Show</b>) brings them back. Drag the bottom bar by <b>⠿</b>.',
      try:{sel:'#btnLabels',txt:'Try it: click 🏷 to hide the labels (click again to bring them back).',ok:'Done — 🏷 toggles them back.'}},
     {title:'Camera and details',ui:['#btnRot','#btnReset','#btnHelp','#btnTour'],
-     body:'<b>Drag</b> to orbit, <b>scroll</b> to zoom, <b>right-drag</b> (or Shift-drag) to pan; on a touch screen use one and two fingers. <b>Hover</b> any equipment for its name, <b>click</b> it for a details card. '+
+     body:'<b>Drag</b> to orbit, <b>scroll</b> to zoom, <b>right-drag</b> (or Shift-drag) to pan; on a touch screen one finger orbits, two fingers zoom (pinch) and pan. <b>Hover</b> any equipment for its name, <b>click</b> it for a details card. '+
        '<b>◴</b> auto-rotates, <b>⌂</b> resets the view.<br><b>Help</b> (or ?) has all of this on one page; <b>Tour</b> (or T) brings this guide back.',
      try:{sel:'#btnReset',txt:'Try it: orbit away, then click ⌂.',ok:'Done — that is the home view.'}}
   ];
@@ -1201,13 +1209,15 @@ const PILOT_TOUR=(function(){
     if(s.hl!==undefined){setHighlight(s.hl);tourHl=state.hl;}
     if(s.cam)flyTo(s.cam);else if(wasClose)flyTo('home');          // never leave a stay-put step stuck in a close-up
     if(s.quiet)quiet(true);
-    el('tourStep').textContent='Tour · '+(i+1)+' / '+N;el('tourTitle').textContent=s.title;el('tourBody').innerHTML=s.body;el('tourBody').scrollTop=0;
-    const tr=el('tourTry');tr.classList.toggle('show',!!s.try);tr.classList.remove('done');tr.textContent=s.try?s.try.txt:'';
-    el('tourLive').textContent=s.live?s.live():(s.quiet?'Scene labels are off for this close-up; they come back on the next step.':'');
+    el('tourStep').textContent='Tour · '+(i+1)+' / '+N;el('tourTitle').textContent=s.title;el('tourBody').innerHTML=val(s.body);el('tourBody').scrollTop=0;
+    const tr=el('tourTry');tr.classList.toggle('show',!!s.try);tr.classList.remove('done');tr.textContent=s.try?val(s.try.txt):'';
+    el('tourLive').textContent=s.live?s.live():(s.quiet&&state.labels?'Scene labels are off for this close-up; they come back '+(S[i+1]&&S[i+1].quiet?'after the next step.':'on the next step.'):'');
     el('tourBack').disabled=i===0;el('tourNext').textContent=i===N-1?'Finish':'Next ▸';
     Array.from(el('tourDots').children).forEach((dt,k)=>{dt.className=k===i?'on':(seen.has(k)?'seen':'');});
     tick();}
-  function open(i){if(!isOpen){saved={t:ctrl.target.toArray(),r:ctrl.tR,th:ctrl.tT,ph:ctrl.tP,hl:state.hl};tourHl=undefined;
+  const helpOn=()=>document.body.classList.contains('help-open');
+  function open(i){if(helpOn())hc.click();                                          // Help covers the tour: close it first
+    if(!isOpen){saved={t:ctrl.target.toArray(),r:ctrl.tR,th:ctrl.tT,ph:ctrl.tP,hl:state.hl};tourHl=undefined;
       if(document.body.classList.contains('panels-hidden'))el('btnPanels').click();    // the tour points at the panels
       const hn=el('hint');if(hn)hn.style.opacity='0';}
     isOpen=true;P.classList.add('show');btn.dataset.on='1';go(i===undefined?cur:i);}
@@ -1216,20 +1226,20 @@ const PILOT_TOUR=(function(){
     flyTo(saved);if(cur===N-1)cur=0;}
   function next(){if(!isOpen)return;if(cur===N-1)close();else go(cur+1);}
   function back(){if(isOpen&&cur>0)go(cur-1);}
-  btn.onclick=()=>isOpen?close():open();
+  const toggle=()=>isOpen&&!helpOn()?close():open();                        // with Help on top: back to the tour, not out of it
+  btn.onclick=toggle;
   el('tourX').onclick=close;el('tourNext').onclick=next;el('tourBack').onclick=back;
   // the viewer takes the camera: stop flying
   dom.addEventListener('mousedown',()=>{fly=null;});dom.addEventListener('touchstart',()=>{fly=null;},{passive:true});
   el('btnReset').addEventListener('click',()=>{fly=null;});
   // "Try it": a click on the named control ticks the step and moves on after a moment (another click restarts the wait)
   document.addEventListener('click',e=>{if(!isOpen||!e.target.closest)return;const s=S[cur];if(!s.try||!e.target.closest(s.try.sel))return;
-    const tr=el('tourTry');tr.classList.add('done');tr.textContent='✓ '+s.try.ok;clearTimeout(tryT);const at=cur;
+    const tr=el('tourTry');tr.classList.add('done');tr.textContent='✓ '+val(s.try.ok);clearTimeout(tryT);const at=cur;
     if(at<N-1)tryT=setTimeout(()=>{if(isOpen&&cur===at)go(at+1);},2600);},true);
-  // keys, on document in the capture phase — ahead of Help's own window listener, so Esc with Help open only closes Help: ← → step, Esc close, T toggle
+  // keys, on document in the capture phase — ahead of Help's own window listener, so Esc with Help open only closes Help: T toggle (from Help too), ← → step, Esc close
   document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
-    if(document.body.classList.contains('help-open'))return;
-    if(e.key==='t'||e.key==='T'){isOpen?close():open();return;}
-    if(!isOpen)return;
+    if(e.key==='t'||e.key==='T'){toggle();return;}
+    if(helpOn()||!isOpen)return;
     if(e.key==='ArrowRight'){next();e.preventDefault();}else if(e.key==='ArrowLeft'){back();e.preventDefault();}else if(e.key==='Escape')close();},true);
   function shown(e){const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'?r:null;}
   function place(){const ph=P.offsetHeight||240,W=Math.min(380,innerWidth-24);let L=12,R=innerWidth-12;
