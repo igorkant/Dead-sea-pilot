@@ -266,7 +266,7 @@ const ARM={key:'deadsea',name:'Dead Sea',site:'Dead Sea',ppm:18,
   brinePerCol:9,washPerCol:9,sorbing:[5,5],p101:45,p101Txt:'45 m³/h nominal (36 with a column on hold)',
   cyclesDay:10,brineDay:1080,liDay:80,enrich:330,pondColor:0x2a9d8f,
   sorbTxt:'1.5 h',pondNote:'Dead Sea water is a dense (~34 % TDS) magnesium–calcium chloride brine, unusually rich in bromide — hence the NaCl wash at pH 10 after desorption.',
-  capTxt:'10 mg/g',kgCycle:8,finalWash:'nacl',pondSrc:'Dead Sea water',look:'site',pondX:-45};   // pondX: pond centre, 32.5 m from P-101
+  capTxt:'10 mg/g',kgCycle:8,finalWash:'nacl',pondSrc:'Dead Sea water',look:'site',lake:{x:-124.5,z:-15.7,rx:24.6,rz:34.9,inX:-105.5}};   // lake: the accumulation pond, ~2700 m2; suction intake 93 m from P-101
 /* ---------- SCHED — the carousel as a pure function of process time tH (hours). Column c (0-based) lags C1 by c·P/8.
    Steps: sorption → [hold] → wash → desorb (5 equal fractions) → wash2 (water, or NaCl pH 10 when ARM.finalWash is 'nacl').
    hold = rest of the sorption slot after a stop on
@@ -363,15 +363,15 @@ function siteGround(){const g=new T.Group();const flat=(geo,mat,x,y,z)=>{const m
     for(let i=0;i<16000;i++){x.fillStyle=R()<.5?'rgba(120,100,74,0.22)':'rgba(250,242,224,0.25)';const s=1+R()*1.6;x.fillRect(R()*w,R()*w,s,s);}});
   sandT.wrapS=sandT.wrapT=T.RepeatWrapping;sandT.repeat.set(22,22);
   flat(new T.CircleGeometry(460,64),new T.MeshLambertMaterial({map:sandT,color:0xffffff}),0,-0.06,0);
-  // the sea beyond the pad (−Z) with a salt crust along the shore
+  // the sea far beyond the site (−Z) with a salt crust along the shore
   const shore=(z0,a)=>{const s=new T.Shape();s.moveTo(-460,460);for(let i=0;i<=230;i++){const x=-460+i*4;s.lineTo(x,-z0+a*Math.sin(x*.045)+a*.5*Math.sin(x*.13+1)+a*.2*Math.sin(x*.41));}s.lineTo(460,460);return new T.ShapeGeometry(s);};
-  flat(shore(-37,3.4),new T.MeshLambertMaterial({color:0xefece2,transparent:true,opacity:0.55}),0,-0.045,0);
-  flat(shore(-40,3.2),new T.MeshLambertMaterial({color:0xf7f6f0}),0,-0.03,0);
+  flat(shore(-172,9),new T.MeshLambertMaterial({color:0xefece2,transparent:true,opacity:0.55}),0,-0.045,0);
+  flat(shore(-178,9),new T.MeshLambertMaterial({color:0xf7f6f0}),0,-0.03,0);
   const N=256,wv=[[2,5,.5],[-3,7,.45],[5,11,.3],[-8,13,.25],[11,17,.2],[-17,19,.16],[23,29,.1],[-31,24,.09]];
   siteWaves=siteTex(N,N,x=>{const im=x.createImageData(N,N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){let dx=0,dy=0;wv.forEach((k,n)=>{const c=k[2]*Math.cos((k[0]*i+k[1]*j)/N*Math.PI*2+n*1.7);dx+=c*k[0]*.09;dy+=c*k[1]*.09;});
     const l=1/Math.hypot(dx,dy,1),o=(j*N+i)*4;im.data[o]=(-dx*l*.5+.5)*255;im.data[o+1]=(-dy*l*.5+.5)*255;im.data[o+2]=(l*.5+.5)*255;im.data[o+3]=255;}x.putImageData(im,0,0);},false);
   siteWaves.wrapS=siteWaves.wrapT=T.RepeatWrapping;siteWaves.repeat.set(1/37,1/23);
-  flat(shore(-43,3),new T.MeshStandardMaterial({color:0x1f7f90,roughness:0.3,envMapIntensity:0.75,normalMap:siteWaves,normalScale:new T.Vector2(0.09,0.09)}),0,-0.015,0);
+  flat(shore(-184,8.5),new T.MeshStandardMaterial({color:0x1f7f90,roughness:0.3,envMapIntensity:0.75,normalMap:siteWaves,normalScale:new T.Vector2(0.09,0.09)}),0,-0.015,0);
   // cast concrete pad: 5 m bays with joints, light stains
   const PW=50,PD=30,px=36;
   const padT=siteTex(PW*px,PD*px,(x,w,h)=>{for(let i=0;i<PW/5;i++)for(let j=0;j<PD/5;j++){const v=156+Math.round(R()*9);x.fillStyle=`rgb(${v},${v},${v-6})`;x.fillRect(i*5*px,j*5*px,5*px,5*px);}
@@ -388,7 +388,7 @@ function siteContacts(round,rects){const rT=siteTex(128,128,x=>{const q=x.create
 /* labels keep a steady size on screen; equipment tags and readouts appear when the camera is near enough to tell them apart */
 const siteV=new T.Vector3();
 function siteTick(dt){siteSkyG.position.set(camera.position.x,0,camera.position.z);if(state.play&&!RM){siteWaves.offset.x+=dt*0.012;siteWaves.offset.y+=dt*0.008;}
-  for(const s of labelGroup.children){const u=s.userData;if(!u.s0)continue;const d=camera.position.distanceTo(siteV.copy(s.position)),k=Math.min(1.15,d/42)*(u.near===26?2.4:u.near?1.35:0.9);
+  for(const s of labelGroup.children){const u=s.userData;if(!u.s0)continue;const d=camera.position.distanceTo(siteV.copy(s.position)),k=Math.min(u.far?4:1.15,d/42)*(u.near===26?2.4:u.near?1.35:0.9);
     s.scale.set(u.s0[0]*k,u.s0[1]*k,1);s.material.opacity=u.near?clamp((u.near+4-d)/4,0,1):1;}}
 /* one mesh out of many primitives: [geometry, hex, [x,y,z], [rx,ry,rz]] → flat-shaded geometry with vertex colours (one draw call) */
 function siteMerge(parts){const pos=[],nor=[],col=[],c=new T.Color(),m=new T.Matrix4(),q=new T.Quaternion(),one=new T.Vector3(1,1,1);
@@ -413,9 +413,20 @@ function siteValve(info,sc){const Z=[0,0,Math.PI/2],cy=(r,h,n,ts)=>new T.Cylinde
 /* concrete sleepers under the long suction line from the pond */
 function siteSleepers(x0,x1){const n=Math.max(1,Math.round((x1-x0)/3.5)),p=[];for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;p.push([new T.BoxGeometry(.5,.34,.8),0xaaa89f,[x,.12,0]],[new T.BoxGeometry(.12,.29,.26),0x7b7650,[x,.43,0]]);}
   const m=new T.Mesh(siteMerge(p),new T.MeshStandardMaterial({vertexColors:true,roughness:.85,envMapIntensity:.5}));m.castShadow=m.receiveShadow=true;scene.add(m);}
+/* accumulation pond as a shallow lake level with the ground (ARM.lake: centre, half-axes, intake x): uneven shore, salt and wet-sand rim,
+   water from pale shallows to deep teal — two draw calls */
+function siteLake(w,d,depth,labelLines,info){const K=ARM.lake,g=new T.Group(),n=96,c=new T.Color();
+  const edge=a=>1+.055*Math.sin(2*a+.6)+.045*Math.sin(3*a+2.1)+.025*Math.sin(5*a+.4)+.012*Math.sin(11*a+1);
+  const disc=(rows,y,mat)=>{const p=[],q=[],uv=[],ix=[];rows.forEach((r,j)=>{c.setHex(r[1]);for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,e=r[0]<=1?1+(edge(a)-1)*r[0]:edge(a)+.02*Math.sin(7*a+j*2)*(j>1?1:0),x=K.rx*r[0]*e*Math.cos(a),z=K.rz*r[0]*e*Math.sin(a);
+      p.push(x,0,z);uv.push(x,z);q.push(c.r,c.g,c.b,r[2]);if(j&&i<n){const o=(j-1)*(n+1)+i,m=o+n+1;ix.push(o,o+1,m,o+1,m+1,m);}}});
+    const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(p,3));G.setAttribute('uv',new T.Float32BufferAttribute(uv,2));G.setAttribute('color',new T.Float32BufferAttribute(q,4));G.setIndex(ix);
+    G.setAttribute('normal',new T.Float32BufferAttribute(p.map((v,i)=>i%3===1?1:0),3));const m=new T.Mesh(G,mat);m.position.y=y;g.add(m);return m;};
+  disc([[.97,0xf4f1e6,1],[1.0,0xf4f1e6,1],[1.035,0xe9e2cf,.95],[1.07,0x9c8a68,.6],[1.2,0xa8946e,0]],-.035,new T.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false}));
+  disc([[0,0x146f78,1],[.45,0x1a7f86,1],[.75,0x2a9d99,1],[.92,0x66c2b4,1],[1,0xb4ddcb,1]],-.02,new T.MeshStandardMaterial({vertexColors:true,roughness:.24,envMapIntensity:.8,normalMap:siteWaves,normalScale:new T.Vector2(.07,.07)}));
+  selectable(g,info);g.userData.lbl=[labelLines,1.2,C.brine];return g;}
 /* ---------- END SITE LOOK ---------- */
 
-if(LOOK){scene.fog.color.setRGB(HAZE[0],HAZE[1],HAZE[2]);scene.fog.near=70;scene.fog.far=420;renderer.toneMappingExposure=0.95;siteSky();}
+if(LOOK){scene.fog.color.setRGB(HAZE[0],HAZE[1],HAZE[2]);scene.fog.near=110;scene.fog.far=560;renderer.toneMappingExposure=0.95;siteSky();}
 else{(function(){const cv=document.createElement('canvas');cv.width=16;cv.height=256;const ctx=cv.getContext('2d');const g=ctx.createLinearGradient(0,0,0,256);
   g.addColorStop(0,'#16222e');g.addColorStop(0.5,'#0c141c');g.addColorStop(1,'#070b10');ctx.fillStyle=g;ctx.fillRect(0,0,16,256);scene.background=new T.CanvasTexture(cv);})();
 (function(){const cv=document.createElement('canvas');cv.width=512;cv.height=256;const ctx=cv.getContext('2d');const g=ctx.createLinearGradient(0,0,0,256);
@@ -541,7 +552,7 @@ function makePipe(meta,raw,opts){opts=opts||{};
   const coreMat=new T.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:0.95,roughness:0.3,metalness:0.0,map:FLOW.clone(),envMapIntensity:0.3});
   coreMat.emissiveMap=coreMat.map;coreMat.map.repeat.set(Math.max(2,Math.round(len*0.9)),1);
   const coreG=new T.Group();
-  const tube=new T.Mesh(new T.TubeGeometry(path,Math.max(P.length*3,Math.round(len*8)),r*0.82,12,false),coreMat);coreG.add(tube);
+  const tube=new T.Mesh(new T.TubeGeometry(path,opts.seg||Math.max(P.length*3,Math.round(len*8)),r*0.82,12,false),coreMat);coreG.add(tube);
   for(let i=1;i<P.length-1;i++){const jb=new T.Mesh(new T.SphereGeometry(r*0.84,12,10),coreMat);jb.position.copy(P[i]);coreG.add(jb);}
   coreG.visible=false;coreG.renderOrder=1;scene.add(coreG);
   pipes.push(Object.assign({grp,wall:grp.children.map(c=>c.material),core:coreG,cmat:coreMat},meta));}
@@ -889,8 +900,8 @@ plcUnit.rotation.y=-Math.PI/2;plcUnit.position.set(4.8,DY,2.6);scene.add(plcUnit
   scene.add(g);})();
 
 /* ---- tanks off the skid: pond, water, acid at the inlet end; spent, eluate, sulfate at the outlet end ---- */
-const pondG=pond(9,6,1.8,['Accumulation Pond',ARM.site+' · Li '+ARM.ppm+' ppm'],{color:C.brine,title:'Accumulation Pond',code:ARM.site+' · feed',body:'Open <b>accumulation pond</b> of '+(ARM.pondSrc||'Great Salt Lake '+ARM.name.toLowerCase()+' brine')+' (<b>Li ≈ '+ARM.ppm+' ppm</b>). '+ARM.pondNote+' One suction line feeds P-101 on the skid, ~'+ARM.brineDay+' m³/day.'});
-const PONDX=ARM.pondX||-18.5;pondG.position.set(PONDX,1.0,-2.0);scene.add(pondG);
+const pondG=(ARM.lake?siteLake:pond)(9,6,1.8,['Accumulation Pond',ARM.site+' · Li '+ARM.ppm+' ppm'],{color:C.brine,title:'Accumulation Pond',code:ARM.site+' · feed',body:'Open <b>accumulation pond</b> of '+(ARM.pondSrc||'Great Salt Lake '+ARM.name.toLowerCase()+' brine')+' (<b>Li ≈ '+ARM.ppm+' ppm</b>). '+ARM.pondNote+' One suction line feeds P-101 on the skid, ~'+ARM.brineDay+' m³/day.'});
+if(ARM.lake)pondG.position.set(ARM.lake.x,0,ARM.lake.z);else pondG.position.set(-18.5,1.0,-2.0);scene.add(pondG);
 const freshT=tank(1.3,2.6,0x4fb3e6,['Fresh Water',NACL?'Water wash':'Both water washes'],{color:C.wash,title:'Fresh Water Tank',code:NACL?'water wash · after sorption':'water wash · 2 duties',body:NACL?'<b>Fresh-water tank</b> feeding P-201 for the <b>water wash</b> after sorption (EC-controlled): it displaces the interstitial brine before the acid. The wash after desorption is NaCl at pH 10, from T-401.':'<b>Fresh-water tank</b> feeding P-201 for <b>both</b> water washes: wash 1 after sorption (EC-controlled) and wash 2 after desorption (pH-controlled).'},{nozAngle:Math.PI/2,lc:C.wash,shell:0x5f93bd});
 freshT.position.set(-11.5,0,-5.4);scene.add(freshT);
 const acidT=tank(1.5,3.2,0xff9f43,['H₂SO₄ Tank · 0.8 M','Desorption acid'],{color:C.acid,title:'H₂SO₄ Storage',code:'0.8 M · 1–3 m³',body:'<b>Sulfuric acid 0.8 M</b> — <b>corrosive</b> (GHS05). Desorption regenerant, fed by P-301 through the service line into the top of each desorbing column.<br><br><b>No HCl:</b> Mn(IV) oxidises Cl⁻→Cl₂.'},{nozAngle:-Math.PI/2,lc:C.acid,shell:0xc98a4e,ghs:1.13});   // ghs: CylinderGeometry θ (from +Z toward +X) of the bearing from this tank (−11.5, 5.6) to the HOME camera (r 46, θ 0.9, φ 1.0 about (−3, 1.8, 0)) = atan2(38.8, 18.5) ≈ 1.13
@@ -909,27 +920,29 @@ operator.position.set(0.5,0,4.0);operator.rotation.y=Math.PI;operator.scale.setS
 /* labels */
 const colLabels=cols.map(c=>addLabel(colLabel('C'+c.userData.n),c.position.x,YS+0.4,c.position.z));
 [pondG,freshT,acidT,naclT,eluateT,sulfateT,spentT,plcUnit].filter(Boolean).forEach(o=>{const L=o.userData.lbl;if(!L)return;
-  addLabel(label(L[0],{scale:1.05,fs:42,subfs:25,border:hx(L[2])}),o.position.x,o.position.y+L[1],o.position.z);});
+  addLabel(label(L[0],{scale:1.05,fs:42,subfs:25,border:hx(L[2])}),o.position.x,o.position.y+L[1],o.position.z).userData.far=!!ARM.lake&&o===pondG;});
 [[p101,'P-101','brine pump',1.3],[strainer,'50 µm','mesh strainer',2.0],[cart10,'10 µm','cartridge',2.45],[cart1,'1 µm','cartridge',2.45],[ufU,'UF','ultrafiltration',2.4],
  [nmrIn,'NMR-in','feed Li',2.55],[p201,'P-201','water pump',1.3],[p301,'P-301','acid pump',1.3],[selector,'Sample selector','8 columns',1.25],[nmrOut,'NMR-out','column outlet Li',2.55]].concat(NACL?[[p401,'P-401','NaCl pump',1.3]]:[]).forEach(a=>{
   addLabel(label([a[1],a[2]],{scale:0.62,fs:38,subfs:24,border:hx(C.brine)}),a[0].position.x,a[0].position.y+a[3],a[0].position.z);});
 addLabel(label(['PT-101','after UF'],{scale:0.55,fs:38,subfs:24}),-4.4,2.05,0);
-const sorpAnno=addLabel(label(['SORPTION CAROUSEL · '+SORB_TXT+' of 8 columns · '+ARM.brinePerCol+' m³/h each',ARM.sorbTxt+' · '+CAP_TXT+' Li · stop on breakthrough · recovery >85%'],{scale:1.0,fs:36,subfs:24,color:'#bcd7f0',border:hx(C.brine)}),LOOK?2.5:-1.5,LOOK?8.2:6.2,0);
+const sorpAnno=addLabel(label(['SORPTION CAROUSEL · '+SORB_TXT+' of 8 columns · '+ARM.brinePerCol+' m³/h each',ARM.sorbTxt+' · '+CAP_TXT+' Li · stop on breakthrough · recovery >85%'],{scale:1.0,fs:36,subfs:24,color:'#bcd7f0',border:hx(C.brine)}),LOOK?5.5:-1.5,LOOK?9.2:6.2,0);
 const nmrInDisp=addLabel(valueSprite(),nmrIn.position.x,DY+3.35,nmrIn.position.z);nmrInDisp.visible=true;nmrInDisp.setVal('NMR-in · Li ppm',ARM.ppm.toFixed(1),'#7fc0ff');nmrIn.userData.disp=nmrInDisp;
 const nmrOutDisp=addLabel(valueSprite(),nmrOut.position.x,DY+3.35,nmrOut.position.z);nmrOutDisp.visible=true;nmrOutDisp.setVal('NMR-out · C1 ppm','—','#7fc0ff');nmrOut.userData.disp=nmrOutDisp;
 const ecDisp=addLabel(valueSprite(),ecMeter.position.x,2.05,ecMeter.position.z);ecMeter.userData.disp=ecDisp;
 const phDisp=addLabel(valueSprite(),phMeter.position.x,2.65,phMeter.position.z);phMeter.userData.disp=phDisp;
 
 if(LOOK)siteContacts([[freshT,1.3],[acidT,1.5],[naclT,1.1],[spentT,1.8],[eluateT,1.5],[sulfateT,1.5]].filter(a=>a[0]).map(a=>[a[0].position.x,a[0].position.z,a[1]]),
-  [[(SKX0+SKX1)/2,0,SKX1-SKX0+0.6,SKZ*2+0.6],[pondG.position.x,pondG.position.z,10,7]]);
+  [[(SKX0+SKX1)/2,0,SKX1-SKX0+0.6,SKZ*2+0.6]]);
 
 /* ---------- PIPING — every pipe carries its role: {kind,col,role} on a column, {kind,header} on shared lines.
    kind: branch (col,role) · service (col) · spool (col,end:'top'|'bot') · sample (col) · header / supply / outlet / prep / reject / tap / sampleOut (header).
    Points always run in the normal flow direction. ---------- */
 const HY={};Object.keys(HDR).forEach(h=>{HY[h]=HDR[h].y;});
-if(LOOK)siteSleepers(PONDX+6,-14.2);
+if(ARM.lake)siteSleepers(ARM.lake.inX+3.3,-14.2);
 // pond → P-101 → filters → UF → PT-101 → NMR-in → riser → brine cross-tie (fed at its midpoint)
-makePipe({kind:'prep',header:'brine'},[[PONDX+5,0.65,0],[-12.9,0.65,0],[-12.9,0.918,0],[-12.414,0.918,0]],{r:0.08});
+if(ARM.lake){const ix=ARM.lake.inX;makePipe({kind:'prep',header:'brine'},[[ix,-0.3,0],[ix,0.65,0],[ix+1,0.65,0]],{r:0.08});
+  makePipe({kind:'prep',header:'brine'},[[ix+1,0.65,0],[-13.5,0.65,0]],{r:0.08,seg:4});}   // one long straight run: no need for a fine core
+makePipe({kind:'prep',header:'brine'},[[-13.5,0.65,0],[-12.9,0.65,0],[-12.9,0.918,0],[-12.414,0.918,0]],{r:0.08});
 makePipe({kind:'prep',header:'brine'},[[-12.0,1.395,0],[-12.0,1.6,0],[-6.87,1.6,0]],{r:0.075});
 makePipe({kind:'prep',header:'brine'},[[-5.13,1.6,0],[-2.7,1.6,0],[-2.7,HY.brine,0],[-2.4,HY.brine,0]],{r:0.075});
 makePipe({kind:'tap',header:'brine'},[[-3.6,1.6,0],[-3.6,1.6,0.65]],{r:0.03});
@@ -1107,7 +1120,7 @@ document.querySelectorAll('.lrow[data-step]').forEach(r=>r.addEventListener('cli
 const ctrl={target:new T.Vector3(-3,1.8,0),radius:46,theta:0.9,phi:1.0,tR:46,tT:0.9,tP:1.0};
 function applyCam(){ctrl.radius+=(ctrl.tR-ctrl.radius)*0.12;ctrl.theta+=(ctrl.tT-ctrl.theta)*0.12;ctrl.phi+=(ctrl.tP-ctrl.phi)*0.12;
   const r=ctrl.radius,ph=ctrl.phi,th=ctrl.theta;camera.position.set(ctrl.target.x+r*Math.sin(ph)*Math.sin(th),ctrl.target.y+r*Math.cos(ph),ctrl.target.z+r*Math.sin(ph)*Math.cos(th));camera.lookAt(ctrl.target);}
-const HOME=LOOK?{r:innerWidth<innerHeight?66:50,t:0.85,p:1.13,target:new T.Vector3(-9,1.6,0)}:{r:46,t:0.9,p:1.0,target:new T.Vector3(-3,1.8,0)};
+const HOME=LOOK?{r:innerWidth<innerHeight?66:48,t:1.03,p:1.2,target:new T.Vector3(-8.5,2.8,0)}:{r:46,t:0.9,p:1.0,target:new T.Vector3(-3,1.8,0)};
 if(LOOK){Object.assign(ctrl,{radius:HOME.r,theta:HOME.t,phi:HOME.p,tR:HOME.r,tT:HOME.t,tP:HOME.p});ctrl.target.copy(HOME.target);}
 function resetView(){ctrl.tR=HOME.r;ctrl.tT=HOME.t;ctrl.tP=HOME.p;ctrl.target.copy(HOME.target);}
 let drag=null;const dom=renderer.domElement;
@@ -1220,7 +1233,7 @@ const PILOT_TOUR=(function(){
   const SRC=ARM.pondSrc||('Great Salt Lake '+ARM.name.toLowerCase()+' brine');
   const h1=document.querySelector('#brand h1'),NAME=h1?h1.textContent:'DLE pilot';
   const HOMEV={t:HOME.target.toArray(),r:HOME.r,th:HOME.t,ph:HOME.p};
-  const OVER=LOOK?{t:[-9,1.6,0],r:52,th:0.85,ph:1.09}:{t:[-2.5,1.4,0],r:38,th:0.3,ph:0.86};                   // the whole skid side-on: pond on the left, tanks on the right
+  const OVER=LOOK?{t:[-8.5,2.8,0],r:48,th:1.03,ph:1.2}:{t:[-2.5,1.4,0],r:38,th:0.3,ph:0.86};                   // the whole skid side-on: pond on the left, tanks on the right
   const BATTERY=[0,2.6,0];
   const SMALL=()=>matchMedia('(max-width:820px),(max-height:480px)').matches;   // phones: the CSS hides Flow streams and the snapshot there
   const icon=n=>'<svg class="ic" aria-hidden="true"><use href="#ic'+n+'"/></svg>';   // the same drawing as on the button
